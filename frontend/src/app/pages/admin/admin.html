@@ -1,0 +1,575 @@
+
+<div class="admin-page">
+
+  <header class="admin-header">
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon">SW</span>
+      <div>
+        <h2>Smart Wall</h2>
+        <p>Paint Visualizer</p>
+      </div>
+    </a>
+
+    <a routerLink="/dashboard" class="back-btn">
+      ← Back to Dashboard
+    </a>
+  </header>
+
+  <main class="admin-content">
+
+    <section class="page-heading">
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Admin Dashboard</h1>
+      <p>Manage users, saved designs, paint collections and system settings.</p>
+    </section>
+
+    @if (message) {
+      <p class="success-message">✓ {{ message }}</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-message">! {{ errorMessage }}</p>
+    }
+
+    <nav class="admin-tabs">
+      <button [class.active]="activeTab === 'overview'" (click)="selectTab('overview')">Overview</button>
+      <button [class.active]="activeTab === 'users'" (click)="selectTab('users')">User Activity</button>
+      <button [class.active]="activeTab === 'designs'" (click)="selectTab('designs')">Saved Designs</button>
+      <button [class.active]="activeTab === 'colours'" (click)="selectTab('colours')">Colours</button>
+      <button [class.active]="activeTab === 'patterns'" (click)="selectTab('patterns')">Patterns</button>
+      <button [class.active]="activeTab === 'settings'" (click)="selectTab('settings')">Configuration</button>
+    </nav>
+
+    <!-- OVERVIEW -->
+
+    @if (activeTab === 'overview') {
+
+      <section class="overview-grid">
+
+        <article class="overview-card green-card">
+          <span class="stats-label">TOTAL USERS</span>
+          <h2>{{ statistics.totalUsers }}</h2>
+          <p>Registered user accounts</p>
+          <span class="overview-icon">👥</span>
+        </article>
+
+        <article class="overview-card gold-card">
+          <span class="stats-label">TOTAL ADMINS</span>
+          <h2>{{ statistics.totalAdmins }}</h2>
+          <p>Administrator accounts</p>
+          <span class="overview-icon">🛡️</span>
+        </article>
+
+        <article class="overview-card blue-card">
+          <span class="stats-label">SAVED DESIGNS</span>
+          <h2>{{ statistics.totalDesigns }}</h2>
+          <p>Designs saved by users</p>
+          <span class="overview-icon">🖼️</span>
+        </article>
+
+        <article class="overview-card light-card">
+          <span class="stats-label">PAINT COLOURS</span>
+          <h2>{{ colours.length }}</h2>
+          <p>Colours in the palette</p>
+          <span class="overview-icon">🎨</span>
+        </article>
+
+      </section>
+
+      <section class="palette-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">ADMIN CONTROL CENTRE</span>
+            <h2>System Overview</h2>
+            <p>Select a section above to manage your application.</p>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <button (click)="selectTab('users')">👥 View User Activity</button>
+          <button (click)="selectTab('designs')">🖼️ Manage Saved Designs</button>
+          <button (click)="selectTab('colours')">🎨 Manage Colours</button>
+          <button (click)="selectTab('patterns')">🧩 Manage Patterns</button>
+          <button (click)="selectTab('settings')">⚙️ System Configuration</button>
+          <button routerLink="/admin/analytics">
+  Analytics Dashboard
+</button>
+        </div>
+      </section>
+
+      <section class="palette-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">RECENT ACTIVITY</span>
+            <h2>Recently Registered Users</h2>
+          </div>
+          <button class="refresh-btn" (click)="loadUserActivity()">↻ Refresh</button>
+        </div>
+
+        @if (activityLoading) {
+          <div class="info-message">Loading user activity...</div>
+        } @else if (users.length === 0) {
+          <div class="info-message">No registered users found.</div>
+        } @else {
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of users; track user._id) {
+                  <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="role-badge">{{ user.role }}</span></td>
+                    <td>{{ user.createdAt | date:'mediumDate' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- USER ACTIVITY -->
+
+    @if (activeTab === 'users') {
+
+      <section class="palette-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">USER MANAGEMENT</span>
+            <h2>User Activity</h2>
+            <p>View registered accounts and recent saved-design activity.</p>
+          </div>
+          <button class="refresh-btn" (click)="loadUserActivity()">↻ Refresh</button>
+        </div>
+
+        <div class="mini-stats">
+          <div><strong>{{ statistics.totalUsers }}</strong><span>Total Users</span></div>
+          <div><strong>{{ statistics.totalAdmins }}</strong><span>Total Admins</span></div>
+          <div><strong>{{ statistics.totalDesigns }}</strong><span>Total Designs</span></div>
+        </div>
+
+        @if (activityLoading) {
+          <div class="info-message">Loading activity...</div>
+        } @else {
+
+          <h3 class="sub-heading">Recently Registered Users</h3>
+
+          @if (users.length === 0) {
+            <div class="info-message">No users found.</div>
+          } @else {
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Registration Date</th></tr>
+                </thead>
+                <tbody>
+                  @for (user of users; track user._id) {
+                    <tr>
+                      <td>{{ user.name }}</td>
+                      <td>{{ user.email }}</td>
+                      <td><span class="role-badge">{{ user.role }}</span></td>
+                      <td>{{ user.createdAt | date:'medium' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <h3 class="sub-heading">Recent Saved Design Activity</h3>
+
+          @if (recentDesigns.length === 0) {
+            <div class="info-message">No saved-design activity found.</div>
+          } @else {
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Design</th><th>User</th><th>Email</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                  @for (design of recentDesigns; track design._id) {
+                    <tr>
+                      <td>{{ design.name }}</td>
+                      <td>{{ design.user?.name || 'Unknown' }}</td>
+                      <td>{{ design.user?.email || 'N/A' }}</td>
+                      <td>{{ design.createdAt | date:'medium' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </section>
+    }
+
+    <!-- SAVED DESIGNS -->
+
+    @if (activeTab === 'designs') {
+
+      <section class="palette-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">DESIGN MANAGEMENT</span>
+            <h2>All Saved Designs</h2>
+            <p>View designs saved by users and remove unwanted records.</p>
+          </div>
+          <button class="refresh-btn" (click)="loadSavedDesigns()">↻ Refresh</button>
+        </div>
+
+        @if (designsLoading) {
+          <div class="info-message">Loading saved designs...</div>
+        } @else if (savedDesigns.length === 0) {
+          <div class="info-message">No saved designs available.</div>
+        } @else {
+          <div class="design-admin-grid">
+            @for (design of savedDesigns; track design._id) {
+              <article class="design-admin-card">
+
+                @if (design.paintedImage) {
+                  <img [src]="design.paintedImage" alt="Painted room design" />
+                } @else if (design.originalImage) {
+                  <img [src]="design.originalImage" alt="Original room design" />
+                } @else {
+                  <div class="design-placeholder">No Preview Available</div>
+                }
+
+                <div class="design-admin-details">
+                  <h3>{{ design.name }}</h3>
+                  <p><strong>User:</strong> {{ design.user?.name || 'Unknown' }}</p>
+                  <p><strong>Email:</strong> {{ design.user?.email || 'N/A' }}</p>
+                  <p><strong>Saved:</strong> {{ design.createdAt | date:'mediumDate' }}</p>
+
+                  <button class="delete-btn full-delete" (click)="deleteSavedDesign(design)">
+                    Delete Design
+                  </button>
+                </div>
+
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- COLOUR MANAGEMENT -->
+
+    @if (activeTab === 'colours') {
+
+      <section class="stats-card">
+        <div class="stats-content">
+          <span class="stats-label">TOTAL COLOURS</span>
+          <h2>{{ colours.length }}</h2>
+          <p>Colours available in your palette</p>
+        </div>
+        <div class="stats-icon">🎨</div>
+      </section>
+
+      <section class="form-card">
+
+        <div class="card-heading">
+          <div>
+            <span class="eyebrow">COLOUR MANAGEMENT</span>
+            <h2>{{ editingId ? 'Edit Colour' : 'Add New Colour' }}</h2>
+            <p>Add a new shade or update an existing colour.</p>
+          </div>
+          @if (editingId) {
+            <span class="editing-badge">Editing Mode</span>
+          }
+        </div>
+
+        <form (ngSubmit)="saveColour()">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>Colour Name</label>
+              <input type="text" name="name" [(ngModel)]="formData.name" placeholder="Example: Warm White" required />
+            </div>
+
+            <div class="form-group">
+              <label>Hex Code</label>
+              <div class="hex-input">
+                <input type="color" [value]="formData.hexCode" (input)="formData.hexCode = $any($event.target).value" />
+                <input type="text" name="hexCode" [(ngModel)]="formData.hexCode" placeholder="#FFFFFF" maxlength="7" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Shade Type</label>
+              <select name="shade" [(ngModel)]="formData.shade" required>
+                <option value="Light">Light</option>
+                <option value="Medium">Medium</option>
+                <option value="Dark">Dark</option>
+                <option value="Neutral">Neutral</option>
+                <option value="Pastel">Pastel</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" name="description" [(ngModel)]="formData.description" placeholder="Enter colour description" />
+            </div>
+
+          </div>
+
+          <div class="preview-container">
+            <div>
+              <span class="preview-label">LIVE COLOUR PREVIEW</span>
+              <p>{{ formData.name || 'Your selected colour' }}</p>
+              <strong>{{ formData.hexCode }}</strong>
+            </div>
+            <div class="colour-preview" [style.background]="formData.hexCode"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="save-btn" [disabled]="saving">
+              {{ saving ? 'Saving...' : (editingId ? 'Update Colour' : '+ Add Colour') }}
+            </button>
+            @if (editingId) {
+              <button type="button" class="cancel-btn" (click)="resetForm()">Cancel</button>
+            }
+          </div>
+        </form>
+      </section>
+
+      <section class="palette-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">YOUR COLLECTION</span>
+            <h2>Colour Palette</h2>
+            <p>Browse and manage all available paint shades.</p>
+          </div>
+          <button class="refresh-btn" (click)="loadColours()">↻ Refresh</button>
+        </div>
+
+        @if (loading) {
+          <div class="info-message"><div class="loading-spinner"></div>Loading colours...</div>
+        }
+
+        @if (!loading && colours.length === 0) {
+          <div class="info-message">No colours added yet. Add your first colour above.</div>
+        }
+
+        <div class="colour-grid">
+          @for (colour of colours; track colour._id) {
+            <article class="colour-card">
+              <div class="colour-swatch" [style.background]="colour.hexCode">
+                <span class="hex-badge">{{ colour.hexCode }}</span>
+              </div>
+              <div class="colour-details">
+                <div class="colour-title-row">
+                  <h3>{{ colour.name }}</h3>
+                  <span class="shade-badge">{{ colour.shade }}</span>
+                </div>
+                @if (colour.description) {
+                  <p class="description">{{ colour.description }}</p>
+                }
+                <div class="card-actions">
+                  <button class="edit-btn" (click)="editColour(colour)">Edit</button>
+                  <button class="delete-btn" (click)="deleteColour(colour)">Delete</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- PATTERN MANAGEMENT -->
+
+    @if (activeTab === 'patterns') {
+
+      <section class="form-card">
+        <div class="card-heading">
+          <div>
+            <span class="eyebrow">DESIGN LIBRARY</span>
+            <h2>{{ editingPatternId ? 'Edit Pattern' : 'Add New Pattern' }}</h2>
+            <p>Manage available wall patterns and textures.</p>
+          </div>
+          @if (editingPatternId) {
+            <span class="editing-badge">Editing Mode</span>
+          }
+        </div>
+
+        <form (ngSubmit)="savePattern()">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>Pattern Name</label>
+              <input name="patternName" [(ngModel)]="patternData.name" placeholder="Example: Brick Texture" required />
+            </div>
+
+            <div class="form-group">
+              <label>Category</label>
+              <select name="patternCategory" [(ngModel)]="patternData.category">
+                <option value="Other">Other</option>
+                <option value="Geometric">Geometric</option>
+                <option value="Floral">Floral</option>
+                <option value="Brick">Brick</option>
+                <option value="Texture">Texture</option>
+                <option value="Stripes">Stripes</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Texture Image URL</label>
+              <input name="textureImage" [(ngModel)]="patternData.textureImage" placeholder="https://example.com/texture.jpg" />
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <input name="patternDescription" [(ngModel)]="patternData.description" placeholder="Describe this pattern" />
+            </div>
+
+            <div class="form-group">
+              <label>Width</label>
+              <input type="number" name="patternWidth" [(ngModel)]="patternData.width" min="1" />
+            </div>
+
+            <div class="form-group">
+              <label>Height</label>
+              <input type="number" name="patternHeight" [(ngModel)]="patternData.height" min="1" />
+            </div>
+
+            <div class="form-group">
+              <label>Scale</label>
+              <input type="number" name="patternScale" [(ngModel)]="patternData.scale" min="0.1" max="10" step="0.1" />
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button class="save-btn" type="submit" [disabled]="saving">
+              {{ saving ? 'Saving...' : (editingPatternId ? 'Update Pattern' : '+ Add Pattern') }}
+            </button>
+            @if (editingPatternId) {
+              <button type="button" class="cancel-btn" (click)="resetPatternForm()">Cancel</button>
+            }
+          </div>
+        </form>
+      </section>
+
+      <section class="palette-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">AVAILABLE DESIGNS</span>
+            <h2>Pattern Collection</h2>
+            <p>Update or remove patterns from the design library.</p>
+          </div>
+          <button class="refresh-btn" (click)="loadPatterns()">↻ Refresh</button>
+        </div>
+
+        @if (patternsLoading) {
+          <div class="info-message">Loading patterns...</div>
+        } @else if (patterns.length === 0) {
+          <div class="info-message">No patterns added yet.</div>
+        } @else {
+          <div class="pattern-grid">
+            @for (pattern of patterns; track pattern._id) {
+              <article class="pattern-card">
+                @if (pattern.textureImage) {
+                  <img [src]="pattern.textureImage" alt="Pattern texture" />
+                } @else {
+                  <div class="design-placeholder">No Texture Image</div>
+                }
+                <div class="design-admin-details">
+                  <h3>{{ pattern.name }}</h3>
+                  <p>{{ pattern.category }}</p>
+                  <p>{{ pattern.description }}</p>
+                  <p>Size: {{ pattern.width }} × {{ pattern.height }} · Scale: {{ pattern.scale }}</p>
+                  <span class="role-badge">{{ pattern.isActive ? 'Active' : 'Inactive' }}</span>
+                  <div class="card-actions">
+                    <button class="edit-btn" (click)="editPattern(pattern)">Edit</button>
+                    <button class="delete-btn" (click)="deletePattern(pattern)">Delete</button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- SYSTEM CONFIGURATION -->
+
+    @if (activeTab === 'settings') {
+
+      <section class="form-card">
+        <div class="card-heading">
+          <div>
+            <span class="eyebrow">SYSTEM SETTINGS</span>
+            <h2>System Configuration</h2>
+            <p>Manage general application settings.</p>
+          </div>
+          <button class="refresh-btn" type="button" (click)="loadSettings()">↻ Reload</button>
+        </div>
+
+        @if (settingsLoading) {
+          <div class="info-message">Loading system settings...</div>
+        } @else {
+
+          <form (ngSubmit)="saveSettings()">
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label>Application Name</label>
+                <input name="appName" [(ngModel)]="settings.appName" required />
+              </div>
+
+              <div class="form-group">
+                <label>Maximum Image Size (MB)</label>
+                <input type="number" name="maxImageSizeMB" [(ngModel)]="settings.maxImageSizeMB" min="1" max="20" required />
+                <small>Allowed setting: 1–20 MB</small>
+              </div>
+
+            </div>
+
+            <div class="setting-toggle">
+              <div>
+                <strong>Maintenance Mode</strong>
+                <p>Enable or disable the maintenance-mode setting.</p>
+              </div>
+              <input type="checkbox" name="maintenanceMode" [(ngModel)]="settings.maintenanceMode" />
+            </div>
+
+            <div class="setting-toggle">
+              <div>
+                <strong>User Registration</strong>
+                <p>Allow or disallow new user registrations.</p>
+              </div>
+              <input type="checkbox" name="registrationEnabled" [(ngModel)]="settings.registrationEnabled" />
+            </div>
+
+            <div class="form-group disclaimer-field">
+              <label>Paint Preview Disclaimer</label>
+              <textarea name="previewDisclaimer" [(ngModel)]="settings.previewDisclaimer" rows="4"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button class="save-btn" type="submit" [disabled]="settingsSaving">
+                {{ settingsSaving ? 'Saving...' : 'Save Configuration' }}
+              </button>
+            </div>
+
+          </form>
+        }
+      </section>
+    }
+
+  </main>
+
+  <footer class="admin-footer">
+    <p>© Smart Wall Paint Visualizer · Admin Panel</p>
+  </footer>
+
+</div>

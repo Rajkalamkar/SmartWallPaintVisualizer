@@ -1,0 +1,222 @@
+<div class="dashboard">
+
+  <header class="navbar">
+    <a routerLink="/dashboard" class="brand">
+      <div class="brand-icon">SW</div>
+      <div class="brand-text">
+        <h2>Smart Wall</h2>
+        <p>PAINT VISUALIZER</p>
+      </div>
+    </a>
+
+    <nav class="nav-actions">
+      <a routerLink="/admin" class="admin-btn">
+        Admin Panel
+      </a>
+
+      <button class="logout-btn" (click)="logout()">
+        <span>↪</span> Logout
+      </button>
+    </nav>
+  </header>
+
+  <main class="main-content">
+
+    <section class="welcome-section">
+      <div>
+        <p class="eyebrow">YOUR CREATIVE SPACE</p>
+        <h1>Welcome to Smart Wall!</h1>
+        <p>Let's make your dream home more beautiful, one wall at a time.</p>
+      </div>
+
+      <div class="welcome-badge">
+        <span class="status-dot"></span>
+        Your design studio is ready
+      </div>
+    </section>
+
+    <section class="hero-card">
+
+      <div class="hero-text">
+        <span class="tag">✦ DESIGN YOUR DREAM HOME</span>
+
+        <h2>Give Your Walls<br> a New Life.</h2>
+
+        <p>
+          Explore beautiful paint colours, experiment with combinations
+          and see how your room looks before you paint it.
+        </p>
+
+        <div class="hero-actions">
+          <a routerLink="/visualizer" class="primary-btn">
+            Start Visualizing <span>→</span>
+          </a>
+
+          <a routerLink="/saved-designs" class="saved-btn">
+            My Saved Designs
+          </a>
+        </div>
+
+        <div class="hero-note">
+          <span>✓</span> Create. Preview. Save. Repeat.
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-label">YOUR NEXT DESIGN</div>
+
+        <div class="room-art">
+          <div class="room-ceiling"></div>
+
+          <div class="room-wall">
+            <div class="room-window">
+              <div class="window-sky"></div>
+              <div class="window-line vertical"></div>
+              <div class="window-line horizontal"></div>
+            </div>
+
+            <div class="room-frame">
+              <div class="frame-art"></div>
+            </div>
+
+            <div class="room-shelf"></div>
+          </div>
+
+          <div class="room-floor"></div>
+
+          <div class="room-plant">
+            <span class="plant-leaf leaf-one"></span>
+            <span class="plant-leaf leaf-two"></span>
+            <span class="plant-leaf leaf-three"></span>
+            <span class="plant-leaf leaf-four"></span>
+            <div class="plant-pot"></div>
+          </div>
+
+          <div class="room-sofa">
+            <div class="sofa-back"></div>
+            <div class="sofa-seat"></div>
+            <div class="sofa-arm left"></div>
+            <div class="sofa-arm right"></div>
+            <div class="sofa-leg left"></div>
+            <div class="sofa-leg right"></div>
+          </div>
+        </div>
+
+        <div class="colour-palette">
+          <span class="palette-label">INSPIRATION PALETTE</span>
+          <div class="palette-colours">
+            <i style="background:#D9C8B4"></i>
+            <i style="background:#A8B5A0"></i>
+            <i style="background:#657B72"></i>
+            <i style="background:#E9D9C7"></i>
+            <i style="background:#C38D70"></i>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="features">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">EXPLORE POSSIBILITIES</p>
+          <h2>Everything you need to redesign.</h2>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon upload-icon">↑</div>
+          <h3>Upload Room Photo</h3>
+          <p>Upload your room image and start creating your dream space.</p>
+          <a routerLink="/visualizer">Get started <span>→</span></a>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon colour-icon">◉</div>
+          <h3>Explore Colours</h3>
+          <p>Discover beautiful shades and create your own colour combinations.</p>
+          <a routerLink="/visualizer">Explore colours <span>→</span></a>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon preview-icon">✧</div>
+          <h3>Live Preview</h3>
+          <p>Preview your selected wall colours before making a real change.</p>
+          <a routerLink="/visualizer">Try preview <span>→</span></a>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="bottom-banner">
+      <div>
+        <span class="banner-small">YOUR HOME, YOUR STYLE</span>
+        <h2>Ready to transform your space?</h2>
+        <p>Your perfect wall colour is just a few clicks away.</p>
+      </div>
+
+      <a routerLink="/visualizer" class="banner-btn">
+        Create Your Design →
+      </a>
+    </section>
+
+  </main>
+
+<section class="feedback-section">
+  <div class="feedback-card">
+    <p class="eyebrow">HELP US IMPROVE</p>
+    <h2>Share Your Experience</h2>
+    <p class="feedback-description">
+      How was your experience with Smart Wall Paint Visualizer?
+    </p>
+
+    <div class="rating-stars">
+      <button
+        *ngFor="let star of [1, 2, 3, 4, 5]"
+        type="button"
+        [class.active]="star <= rating"
+        (click)="selectRating(star)"
+        [attr.aria-label]="'Rate ' + star + ' out of 5'"
+      >
+        ★
+      </button>
+    </div>
+
+    <label for="feedback-comment">Your Comments</label>
+    <textarea
+      id="feedback-comment"
+      [(ngModel)]="comment"
+      maxlength="500"
+      rows="4"
+      placeholder="Tell us about your experience..."
+    ></textarea>
+
+    <button
+      type="button"
+      class="feedback-submit"
+      (click)="submitFeedback()"
+      [disabled]="feedbackLoading"
+    >
+      {{ feedbackLoading ? 'Submitting...' : 'Submit Feedback' }}
+    </button>
+
+    <p
+      *ngIf="feedbackMessage"
+      class="feedback-message"
+      [class.error]="feedbackError"
+    >
+      {{ feedbackMessage }}
+    </p>
+  </div>
+</section>
+
+
+  <footer>
+    <div class="footer-brand">SW <span>Smart Wall Paint Visualizer</span></div>
+    <p>Designed to bring your dream walls to life. © 2026</p>
+  </footer>
+
+</div>

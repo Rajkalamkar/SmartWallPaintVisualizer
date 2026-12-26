@@ -1,0 +1,102 @@
+
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <div class="brand">
+      <div class="brand-icon">SW</div>
+      <h1>Smart Wall</h1>
+      <p>PAINT VISUALIZER</p>
+    </div>
+
+    <div class="welcome-section">
+      <span class="eyebrow">JOIN SMART WALL</span>
+      <h2>Create Your Account</h2>
+      <p class="subtitle">
+        Start transforming your room with your favourite colours.
+      </p>
+    </div>
+
+    <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input
+          id="name"
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Enter your full name"
+          required
+          autocomplete="name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required
+          email
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Create a password (minimum 6 characters)"
+          required
+          minlength="6"
+          autocomplete="new-password"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Re-enter your password"
+          required
+          autocomplete="new-password"
+        />
+      </div>
+
+      <p class="message error">{{ message }}</p>
+
+      <button type="submit" [disabled]="isLoading || registerForm.invalid">
+        {{ isLoading ? 'Creating Account...' : 'Create My Account' }}
+        @if (!isLoading) {
+          <span>→</span>
+        }
+      </button>
+
+    </form>
+
+    <div class="divider">
+      <span>ALREADY A MEMBER?</span>
+    </div>
+
+    <p class="switch-text">
+      Already have an account?
+      <a routerLink="/login">Login Here</a>
+    </p>
+
+    <div class="bottom-note">
+      <span>✦</span> Your dream room starts with a new colour.
+    </div>
+
+  </div>
+
+</div>

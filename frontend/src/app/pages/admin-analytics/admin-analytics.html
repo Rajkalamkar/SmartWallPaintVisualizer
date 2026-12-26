@@ -1,0 +1,167 @@
+
+<div class="analytics-page">
+
+  <header class="analytics-header">
+    <div>
+      <p class="eyebrow">SMART WALL PAINT VISUALIZER</p>
+      <h1>Analytics Dashboard</h1>
+      <p class="subtitle">
+        Monitor users, room photo activity, saved designs and feedback.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/admin" class="back-btn">Back to Admin</a>
+      <button class="refresh-btn" (click)="loadAnalytics()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+  </header>
+
+  <p class="updated" *ngIf="lastUpdated">
+    Last updated: {{ lastUpdated | date:'medium' }}
+  </p>
+
+  <div class="loading-message" *ngIf="loading">
+    Loading analytics...
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!loading && !errorMessage">
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon users-icon">U</div>
+        <p>Total Users</p>
+        <h2>{{ statistics.totalUsers }}</h2>
+        <span>Registered user accounts</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon photos-icon">P</div>
+        <p>Room Photos Selected</p>
+        <h2>{{ statistics.totalRoomUploads }}</h2>
+        <span>Accepted photo selections</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon designs-icon">D</div>
+        <p>Saved Designs</p>
+        <h2>{{ statistics.totalDesigns }}</h2>
+        <span>Total saved projects</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon sessions-icon">S</div>
+        <p>Total Sessions</p>
+        <h2>{{ statistics.totalSessions }}</h2>
+        <span>Completed or expired sessions</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon duration-icon">T</div>
+        <p>Average Session Duration</p>
+        <h2>{{ formatDuration(statistics.averageSessionDuration) }}</h2>
+        <span>Based on recorded sessions</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon rating-icon">R</div>
+        <p>Average Feedback Rating</p>
+        <h2>{{ statistics.averageFeedbackRating }} / 5</h2>
+        <span>{{ statistics.totalFeedback }} feedback responses</span>
+      </article>
+
+    </section>
+
+    <section class="activity-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Recent Room Photo Activity</h2>
+          <p>Latest accepted room photo selections.</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Image Type</th>
+              <th>Image Size</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let upload of recentUploads">
+              <td>{{ upload.user?.name || 'Unknown User' }}</td>
+              <td>{{ upload.user?.email || '-' }}</td>
+              <td>{{ upload.mimeType || '-' }}</td>
+              <td>
+                {{ (upload.sizeBytes / 1024 / 1024) | number:'1.2-2' }} MB
+              </td>
+              <td>{{ upload.uploadedAt | date:'medium' }}</td>
+            </tr>
+
+            <tr *ngIf="recentUploads.length === 0">
+              <td colspan="5" class="empty-row">
+                No room photo activity recorded yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section class="activity-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Recent User Feedback</h2>
+          <p>Latest ratings and comments submitted by users.</p>
+        </div>
+      </div>
+
+      <div class="feedback-list">
+
+        <article class="feedback-card" *ngFor="let item of recentFeedback">
+
+          <div class="feedback-top">
+            <div>
+              <h3>{{ item.user?.name || 'Unknown User' }}</h3>
+              <p>{{ item.user?.email || '-' }}</p>
+            </div>
+
+            <span class="rating">
+              {{ getStars(item.rating) }}
+              {{ item.rating }}/5
+            </span>
+          </div>
+
+          <p class="feedback-comment">
+            {{ item.comment || 'No comment provided.' }}
+          </p>
+
+          <small>{{ item.updatedAt | date:'medium' }}</small>
+
+        </article>
+
+        <div class="empty-feedback" *ngIf="recentFeedback.length === 0">
+          No feedback submitted yet.
+        </div>
+
+      </div>
+
+    </section>
+
+  </ng-container>
+
+</div>

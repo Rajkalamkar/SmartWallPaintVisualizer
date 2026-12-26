@@ -1,0 +1,134 @@
+
+<div class="saved-page">
+
+  <header class="navbar">
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon">SW</span>
+      <div>
+        <h2>Smart Wall</h2>
+        <p>Paint Visualizer</p>
+      </div>
+    </a>
+
+    <a routerLink="/dashboard" class="back-btn">
+      ← Dashboard
+    </a>
+  </header>
+
+  <main class="main-content">
+
+    <div class="heading">
+      <span class="eyebrow">YOUR CREATIVE COLLECTION</span>
+      <h1>Saved Designs</h1>
+      <p>All your room transformations, beautifully organized in one place.</p>
+    </div>
+
+    @if (isLoading) {
+      <div class="message">
+        <div class="loading-spinner"></div>
+        <h2>Loading your designs</h2>
+        <p>Please wait while we fetch your creative collection.</p>
+      </div>
+    }
+
+    @if (errorMessage) {
+      <div class="error-message">
+        <span>!</span>
+        {{ errorMessage }}
+      </div>
+    }
+
+    @if (!isLoading && designs.length === 0 && !errorMessage) {
+      <div class="empty-state">
+        <div class="empty-icon">🎨</div>
+        <span class="eyebrow">YOUR COLLECTION STARTS HERE</span>
+        <h2>No Saved Designs Yet</h2>
+        <p>Start experimenting with colours and create your first beautiful room design.</p>
+        <a routerLink="/visualizer" class="primary-btn">
+          + Start Visualizing
+        </a>
+      </div>
+    }
+
+    @if (!isLoading && designs.length > 0) {
+      <div class="collection-header">
+        <div>
+          <span class="eyebrow">YOUR DESIGNS</span>
+          <h2>Your Creative Collection</h2>
+        </div>
+
+        <div class="design-count">
+          <strong>{{ designs.length }}</strong>
+          <span>Saved Design(s)</span>
+        </div>
+      </div>
+
+      <div class="design-grid">
+        @for (design of designs; track design._id) {
+          <article class="design-card">
+
+            <div class="image-comparison">
+              <div class="image-box">
+                <span class="image-label">ORIGINAL</span>
+                <img
+                  [src]="design.originalImage"
+                  [alt]="design.name + ' original room'"
+                />
+              </div>
+
+              <div class="image-box">
+                <span class="image-label painted-label">PAINTED</span>
+                <img
+                  [src]="design.paintedImage"
+                  [alt]="design.name + ' painted room'"
+                />
+              </div>
+            </div>
+
+            <div class="design-details">
+
+              <div class="design-title-row">
+                <h2>{{ design.name }}</h2>
+                <span class="wall-badge">
+                  {{ design.walls?.length || 0 }} Walls
+                </span>
+              </div>
+
+              <p class="date">
+                Saved: {{ formatDate(design.createdAt) }}
+              </p>
+
+              <div class="colour-section">
+                <span class="colour-heading">COLOUR PALETTE</span>
+
+                <div class="colour-list">
+                  @for (wall of design.walls; track $index) {
+                    <div
+                      class="colour-swatch"
+                      [style.background]="wall.color"
+                      [title]="'Wall ' + ($index + 1) + ': ' + wall.color"
+                    ></div>
+                  }
+                </div>
+              </div>
+
+              <button
+                class="delete-btn"
+                (click)="deleteDesign(design._id)"
+              >
+                <span>Delete Design</span>
+              </button>
+
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+  </main>
+
+  <footer class="page-footer">
+    <p>© Smart Wall Paint Visualizer · Design your space beautifully.</p>
+  </footer>
+
+</div>

@@ -1,0 +1,221 @@
+﻿
+<div class="visualizer-page">
+
+  <header class="navbar">
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon">SW</span>
+      <div>
+        <h2>Smart Wall</h2>
+        <p>Paint Visualizer</p>
+      </div>
+    </a>
+
+    <a routerLink="/dashboard" class="back-btn">Back to Dashboard</a>
+  </header>
+
+  <main class="main-content">
+
+    <div class="heading">
+      <span class="eyebrow">LET'S DESIGN YOUR ROOM</span>
+      <h1>Multi-Wall Paint Studio</h1>
+      <p>Choose different colours for different walls in the same room.</p>
+    </div>
+
+    <section class="upload-card">
+
+      @if (!previewUrl) {
+        <div class="upload-area">
+          <div class="upload-icon">IMG</div>
+          <h2>Upload Your Room Image</h2>
+          <p>Select a clear photo showing your room walls.</p>
+
+          <label class="upload-btn">
+            Choose Room Photo
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onFileSelected($event)"
+            />
+          </label>
+
+          <p class="hint">JPG, PNG, WEBP - Maximum 10 MB</p>
+        </div>
+      }
+
+      @if (previewUrl) {
+        <div class="preview-section">
+
+          <h2>Your Room Preview</h2>
+
+          <p class="instruction">
+            Click the corners of each wall in order to select its area.
+          </p>
+
+          <div class="image-container">
+            <canvas
+              #previewCanvas
+              (click)="onCanvasClick($event)"
+              [class.canvas-disabled]="!isSelectingWall || showOriginal"
+            ></canvas>
+          </div>
+
+          <p class="file-name">{{ selectedFile?.name }}</p>
+
+          <div class="editor-controls">
+
+            <section class="control-section">
+              <h3>1. Select Wall Areas</h3>
+
+              <p class="hint">
+                Select at least 3 points around one wall.
+                Finish that wall before selecting another.
+              </p>
+
+              @if (isSelectingWall) {
+                <div class="wall-status">
+                  Selecting Wall {{ walls.length + 1 }}
+                </div>
+
+                <div class="button-row">
+                  <button
+                    class="secondary-btn"
+                    (click)="undoPoint()"
+                    [disabled]="activePoints.length === 0"
+                  >
+                    Undo Last Point
+                  </button>
+
+                  <button
+                    class="primary-btn"
+                    (click)="finishWall()"
+                    [disabled]="activePoints.length < 3"
+                  >
+                    Finish This Wall
+                  </button>
+                </div>
+
+                <h3>2. Choose Colour for Wall {{ walls.length + 1 }}</h3>
+
+                <div class="color-controls">
+                  <label>Wall Colour</label>
+                  <input
+                    type="color"
+                    [value]="activeColor"
+                    (input)="changeActiveColor($event)"
+                  />
+                  <span>{{ activeColor }}</span>
+                </div>
+
+                <div class="opacity-control">
+                  <label>Paint Strength: {{ activeOpacity }}%</label>
+                  <input
+                    type="range"
+                    min="10"
+                    max="100"
+                    [value]="activeOpacity"
+                    (input)="changeActiveOpacity($event)"
+                  />
+                </div>
+              }
+
+              @if (!isSelectingWall) {
+                <button class="primary-btn full-btn" (click)="addAnotherWall()">
+                  + Add Another Wall
+                </button>
+              }
+            </section>
+
+            @if (walls.length > 0) {
+              <section class="control-section">
+                <h3>3. Your Selected Walls</h3>
+
+                @for (wall of walls; track $index) {
+                  <div class="wall-card">
+                    <div class="wall-card-heading">
+                      <strong>Wall {{ $index + 1 }}</strong>
+                      <button class="delete-btn" (click)="removeWall($index)">
+                        Remove
+                      </button>
+                    </div>
+
+                    <div class="color-controls">
+                      <label>Change Colour</label>
+                      <input
+                        type="color"
+                        [value]="wall.color"
+                        (input)="changeWallColor($index, $event)"
+                      />
+                      <span>{{ wall.color }}</span>
+                    </div>
+
+                    <div class="opacity-control">
+                      <label>Paint Strength: {{ wall.opacity }}%</label>
+                      <input
+                        type="range"
+                        min="10"
+                        max="100"
+                        [value]="wall.opacity"
+                        (input)="changeWallOpacity($index, $event)"
+                      />
+                    </div>
+                  </div>
+                }
+              </section>
+
+              <section class="control-section">
+                <h3>4. Combined Room Preview</h3>
+
+                <p class="hint">
+                  All selected walls will appear together in the same photo.
+                </p>
+
+                <button class="primary-btn full-btn" (click)="applyPaint()">
+                  Apply Combined Design
+                </button>
+
+                @if (paintApplied) {
+                  <div class="button-row">
+                    <button class="secondary-btn" (click)="toggleComparison()">
+                      {{ showOriginal ? 'Show Painted Room' : 'Show Original Photo' }}
+                    </button>
+
+                    <button class="secondary-btn" (click)="downloadImage()">
+                      Download Final Design
+                    </button>
+
+                    <button
+                      class="secondary-btn"
+                      (click)="saveDesign()"
+                      [disabled]="isSaving"
+                    >
+                      {{ isSaving ? 'Saving...' : 'Save Design' }}
+                    </button>
+                  </div>
+                }
+              </section>
+            }
+
+            <button class="remove-btn" (click)="resetPaint()">
+              Reset All Wall Selections
+            </button>
+
+            <button class="remove-btn" (click)="removeImage()">
+              Remove Photo
+            </button>
+
+          </div>
+        </div>
+      }
+
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
+
+    </section>
+
+    <p class="note">
+      Select each wall separately to create your room colour combination.
+    </p>
+
+  </main>
+</div>

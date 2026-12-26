@@ -1,0 +1,303 @@
+
+.analytics-page {
+  min-height: 100vh;
+  padding: 35px;
+  background: #f4f7f5;
+  color: #20352a;
+  font-family: Arial, sans-serif;
+}
+
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+.eyebrow {
+  color: #64836d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.analytics-header h1 {
+  margin: 8px 0;
+  font-size: 30px;
+  color: #173c29;
+}
+
+.subtitle {
+  color: #75847a;
+  font-size: 14px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.back-btn,
+.refresh-btn {
+  padding: 11px 17px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-btn {
+  color: #315d40;
+  background: white;
+  border: 1px solid #dce8df;
+}
+
+.refresh-btn {
+  color: white;
+  background: #28794b;
+  border: none;
+}
+
+.refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.updated {
+  color: #7c8c80;
+  font-size: 12px;
+  text-align: right;
+  margin-bottom: 20px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 25px 0 35px;
+}
+
+.stat-card {
+  padding: 23px;
+  background: white;
+  border: 1px solid #e5ece7;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgba(30, 60, 40, 0.04);
+}
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 23px;
+  margin-bottom: 15px;
+  background: #eaf4ed;
+  color: #28794b;
+}
+
+.photos-icon {
+  background: #edf3fb;
+  color: #4778ae;
+}
+
+.designs-icon {
+  background: #f3effb;
+  color: #8060ad;
+}
+
+.sessions-icon {
+  background: #fff5e9;
+  color: #b47732;
+}
+
+.duration-icon {
+  background: #eaf6f5;
+  color: #398b82;
+}
+
+.rating-icon {
+  background: #fff6e4;
+  color: #bd8b26;
+}
+
+.stat-card p {
+  margin: 0;
+  color: #738078;
+  font-size: 13px;
+}
+
+.stat-card h2 {
+  margin: 10px 0 7px;
+  font-size: 29px;
+  color: #203d2b;
+}
+
+.stat-card span {
+  color: #94a097;
+  font-size: 12px;
+}
+
+.activity-section {
+  padding: 25px;
+  margin-bottom: 25px;
+  background: white;
+  border: 1px solid #e5ece7;
+  border-radius: 15px;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+  color: #244631;
+}
+
+.section-heading p {
+  margin: 0;
+  color: #849087;
+  font-size: 13px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th,
+td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf1ed;
+  font-size: 13px;
+}
+
+th {
+  background: #f6f9f6;
+  color: #57705e;
+  font-weight: 700;
+}
+
+td {
+  color: #56665b;
+}
+
+.empty-row {
+  text-align: center;
+  padding: 25px;
+  color: #929d94;
+}
+
+.feedback-list {
+  display: grid;
+  gap: 13px;
+}
+
+.feedback-card {
+  padding: 18px;
+  border: 1px solid #e9eee9;
+  border-radius: 11px;
+  background: #fcfdfc;
+}
+
+.feedback-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.feedback-top h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.feedback-top p {
+  margin: 0;
+  color: #8a968d;
+  font-size: 12px;
+}
+
+.rating {
+  color: #bd8b26;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.feedback-comment {
+  margin: 15px 0 10px;
+  color: #59695e;
+  font-size: 14px;
+}
+
+.feedback-card small {
+  color: #929d94;
+}
+
+.empty-feedback {
+  padding: 25px;
+  text-align: center;
+  color: #929d94;
+}
+
+.loading-message,
+.error-message {
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 10px;
+  background: white;
+  color: #56705d;
+}
+
+.error-message {
+  color: #b42318;
+  background: #fff1f0;
+}
+
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .analytics-page {
+    padding: 18px;
+  }
+
+  .analytics-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .analytics-header h1 {
+    font-size: 25px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-section {
+    padding: 17px;
+  }
+
+  .feedback-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

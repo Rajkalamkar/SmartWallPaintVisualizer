@@ -1,0 +1,81 @@
+
+<div class="auth-container">
+
+  <div class="auth-card">
+
+    <div class="brand">
+      <div class="brand-icon">SW</div>
+      <h1>Smart Wall</h1>
+      <p>PAINT VISUALIZER</p>
+    </div>
+
+    <div class="welcome-section">
+      <span class="eyebrow">WELCOME BACK</span>
+      <h2>Login to Your Account</h2>
+      <p class="subtitle">
+        Continue designing your dream space with beautiful colours.
+      </p>
+    </div>
+
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required
+          email
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password"
+        />
+      </div>
+
+      <p
+        class="message"
+        [class.success]="isSuccess"
+        [class.error]="!isSuccess && message"
+      >
+        {{ message }}
+      </p>
+
+      <button type="submit" [disabled]="isLoading || loginForm.invalid">
+        {{ isLoading ? 'Logging in...' : 'Login to Dashboard' }}
+       @if (!isLoading) {
+  <span>→</span>
+}
+      </button>
+
+    </form>
+
+    <div class="divider">
+      <span>NEW TO SMART WALL?</span>
+    </div>
+
+    <p class="switch-text">
+      Don't have an account?
+      <a routerLink="/register">Create Account</a>
+    </p>
+
+    <div class="bottom-note">
+      <span>✦</span> Design your space. Choose your colours.
+    </div>
+
+  </div>
+
+</div>
