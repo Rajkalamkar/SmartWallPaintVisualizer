@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -29,7 +29,7 @@ export interface SaveDesignData {
 })
 export class DesignService {
 
-  private apiUrl = 'http://localhost:5000/api/designs';
+  private apiUrl = 'https://smart-wall-backend.vercel.app/api/designs';
 
   constructor(private http: HttpClient) {}
 

@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 })
 export class AdminService {
 
-  private apiUrl = 'http://localhost:5000/api/admin';
+  private apiUrl = 'https://smart-wall-backend.vercel.app/api/admin';
 
   constructor(private http: HttpClient) {}
 

@@ -80,7 +80,7 @@ export class AdminAnalytics implements OnInit {
     });
 
     this.http.get<AnalyticsResponse>(
-      'http://localhost:5000/api/admin/analytics',
+      'https://smart-wall-backend.vercel.app/api/admin/analytics',
       { headers }
     ).pipe(
       finalize(() => {

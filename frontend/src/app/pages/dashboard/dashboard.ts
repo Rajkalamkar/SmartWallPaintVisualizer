@@ -69,7 +69,7 @@ export class Dashboard {
     });
 
     this.http.post(
-      'http://localhost:5000/api/analytics/feedback',
+      'https://smart-wall-backend.vercel.app/api/analytics/feedback',
       {
         rating: this.rating,
         comment: this.comment.trim()

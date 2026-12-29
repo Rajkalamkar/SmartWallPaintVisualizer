@@ -8,8 +8,8 @@ import { Observable, finalize } from 'rxjs';
 })
 export class AuthService {
 
-  private apiUrl = 'http://localhost:5000/api/auth';
-  private sessionUrl = 'http://localhost:5000/api/sessions';
+  private apiUrl = 'https://smart-wall-backend.vercel.app/api/auth';
+  private sessionUrl = 'https://smart-wall-backend.vercel.app/api/sessions';
 
   constructor(private http: HttpClient) {}
 

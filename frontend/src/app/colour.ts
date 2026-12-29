@@ -18,7 +18,7 @@ export interface Colour {
 })
 export class ColourService {
 
-  private apiUrl = 'http://localhost:5000/api/colours';
+  private apiUrl = 'https://smart-wall-backend.vercel.app/api/colours';
 
   constructor(
     private http: HttpClient,

@@ -1,4 +1,4 @@
-﻿
+
 import {
   Component,
   ElementRef,
@@ -88,7 +88,7 @@ export class Visualizer implements OnDestroy {
     this.patternsLoading = true;
 
     this.http.get<{ count: number; patterns: WallPattern[] }>(
-      'http://localhost:5000/api/patterns'
+      'https://smart-wall-backend.vercel.app/api/patterns'
     ).subscribe({
       next: (response) => {
         this.patterns = response.patterns || [];
@@ -223,7 +223,7 @@ export class Visualizer implements OnDestroy {
     });
 
     this.http.post(
-      'http://localhost:5000/api/analytics/upload-event',
+      'https://smart-wall-backend.vercel.app/api/analytics/upload-event',
       {
         mimeType: file.type,
         sizeBytes: file.size
