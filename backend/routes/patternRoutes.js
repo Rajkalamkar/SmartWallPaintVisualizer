@@ -1,7 +1,7 @@
-﻿const express = require("express");
+const express = require("express");
 const router = express.Router();
 
-const { getActivePatterns } = require("../controllers/patternController");
+const { getActivePatterns } = require("../controllers/patterncontroller");
 
 router.get("/", getActivePatterns);
 
