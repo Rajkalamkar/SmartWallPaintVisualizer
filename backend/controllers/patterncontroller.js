@@ -1,5 +1,22 @@
+﻿const Pattern = require("../models/pattern");
 
-const Pattern = require("../models/pattern");
+// Get active patterns for normal users
+exports.getActivePatterns = async (req, res) => {
+  try {
+    const patterns = await Pattern.find({ isActive: true })
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      count: patterns.length,
+      patterns
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Unable to fetch available patterns.",
+      error: error.message
+    });
+  }
+};
 
 // Get all patterns (Admin)
 exports.getPatterns = async (req, res) => {

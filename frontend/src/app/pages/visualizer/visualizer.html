@@ -55,6 +55,11 @@
             <canvas
               #previewCanvas
               (click)="onCanvasClick($event)"
+              (pointerdown)="onBrushPointerDown($event)"
+              (pointermove)="onBrushPointerMove($event)"
+              (pointerup)="onBrushPointerUp()"
+              (pointercancel)="onBrushPointerUp()"
+              (pointerleave)="onBrushPointerUp()"
               [class.canvas-disabled]="!isSelectingWall || showOriginal"
             ></canvas>
           </div>
@@ -67,9 +72,39 @@
               <h3>1. Select Wall Areas</h3>
 
               <p class="hint">
-                Select at least 3 points around one wall.
-                Finish that wall before selecting another.
+                Select a wall using Polygon or Brush. Finish that wall before selecting another.
               </p>
+
+              <div class="color-controls">
+                <label for="selectionMode">Selection Method</label>
+                <select
+                  id="selectionMode"
+                  class="pattern-select"
+                  [value]="selectionMode"
+                  (change)="changeSelectionMode($event)"
+                >
+                  <option value="polygon">Polygon Selection</option>
+                  <option value="brush">Brush Selection</option>
+                </select>
+              </div>
+
+              @if (selectionMode === 'brush') {
+                <div class="color-controls">
+                  <label for="brushSize">Brush Size: {{ brushSize }} px</label>
+                  <input
+                    id="brushSize"
+                    type="range"
+                    min="5"
+                    max="100"
+                    step="1"
+                    [value]="brushSize"
+                    (input)="changeBrushSize($event)"
+                  />
+                </div>
+                <p class="hint">Click and drag over the wall area to select it.</p>
+              } @else {
+                <p class="hint">Click at least 3 corners around the wall area.</p>
+              }
 
               @if (isSelectingWall) {
                 <div class="wall-status">
@@ -80,7 +115,7 @@
                   <button
                     class="secondary-btn"
                     (click)="undoPoint()"
-                    [disabled]="activePoints.length === 0"
+                    [disabled]="selectionMode === 'brush' ? activeBrushPoints.length === 0 : activePoints.length === 0"
                   >
                     Undo Last Point
                   </button>
@@ -88,7 +123,7 @@
                   <button
                     class="primary-btn"
                     (click)="finishWall()"
-                    [disabled]="activePoints.length < 3"
+                    [disabled]="selectionMode === 'brush' ? activeBrushPoints.length === 0 : activePoints.length < 3"
                   >
                     Finish This Wall
                   </button>
@@ -115,6 +150,49 @@
                     [value]="activeOpacity"
                     (input)="changeActiveOpacity($event)"
                   />
+                </div>
+
+                <div class="pattern-library">
+                  <h3>Pattern Library</h3>
+                  <p class="hint">Choose an optional pattern for this wall.</p>
+
+                  @if (patternsLoading) {
+                    <p class="hint">Loading patterns...</p>
+                  } @else {
+                    <select
+                      class="pattern-select"
+                      [value]="activePatternId"
+                      (change)="selectActivePattern($event)"
+                    >
+                      <option value="">No Pattern - Solid Colour</option>
+                      @for (pattern of patterns; track pattern._id) {
+                        <option [value]="pattern._id">
+                          {{ pattern.name }} ({{ pattern.category || 'Other' }})
+                        </option>
+                      }
+                    </select>
+
+                    @if (patterns.length === 0) {
+                      <p class="hint">No active patterns available. Add patterns from Admin Panel.</p>
+                    }
+
+                    <div class="pattern-preview-grid">
+                      @for (pattern of patterns; track pattern._id) {
+                        <button
+                          type="button"
+                          class="pattern-option"
+                          [class.pattern-selected]="activePatternId === pattern._id"
+                          (click)="activePatternId = pattern._id"
+                          [title]="pattern.description || pattern.name"
+                        >
+                          @if (pattern.textureImage) {
+                            <img [src]="pattern.textureImage" [alt]="pattern.name" />
+                          }
+                          <span>{{ pattern.name }}</span>
+                        </button>
+                      }
+                    </div>
+                  }
                 </div>
               }
 
@@ -157,6 +235,23 @@
                         [value]="wall.opacity"
                         (input)="changeWallOpacity($index, $event)"
                       />
+                    </div>
+
+                    <div class="pattern-library">
+                      <label>Wall Pattern</label>
+                      <select
+                        class="pattern-select"
+                        [value]="wall.patternId || ''"
+                        (change)="changeWallPattern($index, $event)"
+                      >
+                        <option value="">No Pattern - Solid Colour</option>
+                        @for (pattern of patterns; track pattern._id) {
+                          <option [value]="pattern._id">{{ pattern.name }}</option>
+                        }
+                      </select>
+                      @if (wall.patternName) {
+                        <p class="hint">Applied: {{ wall.patternName }}</p>
+                      }
                     </div>
                   </div>
                 }
@@ -219,3 +314,5 @@
 
   </main>
 </div>
+
+

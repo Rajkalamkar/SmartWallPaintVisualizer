@@ -1,4 +1,4 @@
-
+﻿
 import {
   Component,
   ElementRef,
@@ -14,8 +14,28 @@ import { DesignService } from '../../design.service';
 
 interface WallDesign {
   points: { x: number; y: number }[];
+  selectionMode?: 'polygon' | 'brush';
+  brushPoints?: { x: number; y: number }[];
+  brushSize?: number;
   color: string;
   opacity: number;
+  patternId?: string;
+  patternName?: string;
+  textureImage?: string;
+  patternWidth?: number;
+  patternHeight?: number;
+  patternScale?: number;
+}
+
+interface WallPattern {
+  _id: string;
+  name: string;
+  description?: string;
+  category?: string;
+  textureImage: string;
+  width: number;
+  height: number;
+  scale: number;
 }
 
 @Component({
@@ -35,9 +55,18 @@ export class Visualizer implements OnDestroy {
 
   walls: WallDesign[] = [];
   activePoints: { x: number; y: number }[] = [];
+  selectionMode: 'polygon' | 'brush' = 'polygon';
+  brushSize = 24;
+  activeBrushPoints: { x: number; y: number }[] = [];
+  isDrawingBrush = false;
 
   activeColor = '#8bc6a0';
   activeOpacity = 65;
+
+  patterns: WallPattern[] = [];
+  activePatternId = '';
+  patternsLoading = false;
+  private patternImages: Record<string, HTMLImageElement> = {};
 
   isSelectingWall = true;
   paintApplied = false;
@@ -50,7 +79,80 @@ export class Visualizer implements OnDestroy {
   constructor(
     private designService: DesignService,
     private http: HttpClient
-  ) {}
+  ) {
+    this.loadPatterns();
+  }
+
+  // Load active patterns from Admin Pattern Library
+  loadPatterns(): void {
+    this.patternsLoading = true;
+
+    this.http.get<{ count: number; patterns: WallPattern[] }>(
+      'http://localhost:5000/api/patterns'
+    ).subscribe({
+      next: (response) => {
+        this.patterns = response.patterns || [];
+
+        this.patterns.forEach((pattern) => {
+          if (pattern.textureImage) {
+            this.loadPatternImage(pattern);
+          }
+        });
+
+        this.patternsLoading = false;
+      },
+      error: (error) => {
+        console.error('Unable to load patterns:', error);
+        this.patternsLoading = false;
+      }
+    });
+  }
+
+  // Load texture image for canvas painting
+  private loadPatternImage(pattern: WallPattern): void {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+
+    image.onload = () => {
+      this.patternImages[pattern._id] = image;
+      this.drawCanvas();
+    };
+
+    image.onerror = () => {
+      console.error('Unable to load pattern texture:', pattern.name);
+    };
+
+    image.src = pattern.textureImage;
+  }
+
+  // Select pattern for the next wall
+  selectActivePattern(event: Event): void {
+    this.activePatternId =
+      (event.target as HTMLSelectElement).value;
+  }
+
+  // Get selected pattern
+  private getPattern(id: string): WallPattern | undefined {
+    return this.patterns.find(pattern => pattern._id === id);
+  }
+
+  // Apply or remove pattern on an existing wall
+  changeWallPattern(index: number, event: Event): void {
+    const wall = this.walls[index];
+    if (!wall) return;
+
+    const patternId = (event.target as HTMLSelectElement).value;
+    const pattern = this.getPattern(patternId);
+
+    wall.patternId = pattern?._id || '';
+    wall.patternName = pattern?.name || '';
+    wall.textureImage = pattern?.textureImage || '';
+    wall.patternWidth = pattern?.width || 100;
+    wall.patternHeight = pattern?.height || 100;
+    wall.patternScale = pattern?.scale || 1;
+
+    this.refreshDesign();
+  }
 
   // Select and load room photo
   onFileSelected(event: Event): void {
@@ -138,9 +240,23 @@ export class Visualizer implements OnDestroy {
   }
 
   // Select polygon points
+  changeSelectionMode(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectionMode = value === 'brush' ? 'brush' : 'polygon';
+    this.activePoints = [];
+    this.activeBrushPoints = [];
+    this.isDrawingBrush = false;
+    this.drawCanvas();
+  }
+
+  changeBrushSize(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    this.brushSize = Math.max(1, Math.min(500, value));
+    this.drawCanvas();
+  }
   onCanvasClick(event: MouseEvent): void {
 
-    if (!this.roomImage || !this.isSelectingWall || this.showOriginal) {
+    if (!this.roomImage || !this.isSelectingWall || this.showOriginal || this.selectionMode === 'brush') {
       return;
     }
 
@@ -160,36 +276,89 @@ export class Visualizer implements OnDestroy {
     this.drawCanvas();
   }
 
-  // Undo selected point
-  undoPoint(): void {
+  // Brush coordinate conversion
+  private getCanvasPoint(event: PointerEvent): { x: number; y: number } | null {
+    if (!this.canvasRef) return null;
+    const canvas = this.canvasRef.nativeElement;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) * (canvas.width / rect.width),
+      y: (event.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
 
-    if (this.activePoints.length > 0 && this.isSelectingWall) {
-      this.activePoints.pop();
+  onBrushPointerDown(event: PointerEvent): void {
+    if (this.selectionMode !== 'brush' || !this.isSelectingWall || this.showOriginal) return;
+    event.preventDefault();
+    const point = this.getCanvasPoint(event);
+    if (!point) return;
+    this.isDrawingBrush = true;
+    this.activeBrushPoints.push(point);
+    this.errorMessage = '';
+    this.drawCanvas();
+  }
+
+  onBrushPointerMove(event: PointerEvent): void {
+    if (!this.isDrawingBrush || this.selectionMode !== 'brush') return;
+    event.preventDefault();
+    const point = this.getCanvasPoint(event);
+    if (!point) return;
+    const previous = this.activeBrushPoints[this.activeBrushPoints.length - 1];
+    if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) >= 2) {
+      this.activeBrushPoints.push(point);
       this.drawCanvas();
     }
   }
 
+  onBrushPointerUp(): void {
+    this.isDrawingBrush = false;
+  }
+
+  // Undo selected point or brush stroke
+  undoPoint(): void {
+    if (!this.isSelectingWall) return;
+    if (this.selectionMode === 'brush') {
+      this.activeBrushPoints = [];
+      this.isDrawingBrush = false;
+    } else if (this.activePoints.length > 0) {
+      this.activePoints.pop();
+    }
+    this.drawCanvas();
+  }
+
   // Finish wall selection
   finishWall(): void {
-
-    if (this.activePoints.length < 3) {
-      this.errorMessage = 'Select at least 3 points around this wall.';
+    const isBrush = this.selectionMode === 'brush';
+    if (isBrush ? this.activeBrushPoints.length === 0 : this.activePoints.length < 3) {
+      this.errorMessage = isBrush
+        ? 'Brush over the wall area before finishing.'
+        : 'Select at least 3 points around this wall.';
       return;
     }
 
+    const selectedPattern = this.getPattern(this.activePatternId);
     this.walls.push({
-      points: [...this.activePoints],
+      points: isBrush ? [] : [...this.activePoints],
+      selectionMode: this.selectionMode,
+      brushPoints: isBrush ? [...this.activeBrushPoints] : [],
+      brushSize: this.brushSize,
       color: this.activeColor,
-      opacity: this.activeOpacity
+      opacity: this.activeOpacity,
+      patternId: selectedPattern?._id || '',
+      patternName: selectedPattern?.name || '',
+      textureImage: selectedPattern?.textureImage || '',
+      patternWidth: selectedPattern?.width || 100,
+      patternHeight: selectedPattern?.height || 100,
+      patternScale: selectedPattern?.scale || 1
     });
 
     this.activePoints = [];
-
+    this.activeBrushPoints = [];
+    this.isDrawingBrush = false;
     this.isSelectingWall = false;
     this.paintApplied = true;
     this.showOriginal = false;
     this.errorMessage = '';
-
     this.drawCanvas();
   }
 
@@ -199,6 +368,8 @@ export class Visualizer implements OnDestroy {
     if (!this.roomImage) return;
 
     this.activePoints = [];
+    this.activeBrushPoints = [];
+    this.isDrawingBrush = false;
 
     this.isSelectingWall = true;
     this.paintApplied = false;
@@ -283,6 +454,8 @@ export class Visualizer implements OnDestroy {
 
     this.walls = [];
     this.activePoints = [];
+    this.activeBrushPoints = [];
+    this.isDrawingBrush = false;
 
     this.isSelectingWall = true;
     this.paintApplied = false;
@@ -396,8 +569,17 @@ export class Visualizer implements OnDestroy {
               x: point.x,
               y: point.y
             })),
+            selectionMode: wall.selectionMode || 'polygon',
+            brushPoints: (wall.brushPoints || []).map(point => ({ x: point.x, y: point.y })),
+            brushSize: wall.brushSize || 24,
             color: wall.color,
-            opacity: wall.opacity
+            opacity: wall.opacity,
+            patternId: wall.patternId || '',
+            patternName: wall.patternName || '',
+            textureImage: wall.textureImage || '',
+            patternWidth: wall.patternWidth || 100,
+            patternHeight: wall.patternHeight || 100,
+            patternScale: wall.patternScale || 1
           }))
         })
       );
@@ -466,9 +648,103 @@ export class Visualizer implements OnDestroy {
 
     this.walls.forEach((wall) => {
       this.applyWallColour(ctx, wall);
+      this.applyWallPattern(ctx, wall);
     });
 
     return exportCanvas;
+  }
+
+  // Apply selected texture inside polygon or brush selection
+  private applyWallPattern(
+    ctx: CanvasRenderingContext2D,
+    wall: WallDesign
+  ): void {
+    if (!wall.patternId) return;
+
+    const isBrush = wall.selectionMode === 'brush';
+    const points = isBrush ? (wall.brushPoints || []) : wall.points;
+
+    if (points.length < (isBrush ? 1 : 3)) return;
+
+    const image = this.patternImages[wall.patternId];
+    if (!image || !image.complete || !image.naturalWidth) return;
+
+    const canvasWidth = ctx.canvas.width;
+    const canvasHeight = ctx.canvas.height;
+
+    const tileWidth = Math.max(1, Math.round(wall.patternWidth || 100));
+    const tileHeight = Math.max(1, Math.round(wall.patternHeight || 100));
+    const scale = Math.max(0.1, Math.min(10, wall.patternScale || 1));
+    const radius = Math.max(1, (wall.brushSize || 24) / 2);
+
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = canvasWidth;
+    maskCanvas.height = canvasHeight;
+
+    const maskCtx = maskCanvas.getContext('2d');
+    if (!maskCtx) return;
+
+    maskCtx.fillStyle = '#ffffff';
+    maskCtx.strokeStyle = '#ffffff';
+    maskCtx.lineCap = 'round';
+    maskCtx.lineJoin = 'round';
+
+    maskCtx.beginPath();
+
+    if (isBrush) {
+      if (points.length === 1) {
+        maskCtx.arc(points[0].x, points[0].y, radius, 0, Math.PI * 2);
+        maskCtx.fill();
+      } else {
+        maskCtx.moveTo(points[0].x, points[0].y);
+        points.slice(1).forEach(point => {
+          maskCtx.lineTo(point.x, point.y);
+        });
+        maskCtx.lineWidth = radius * 2;
+        maskCtx.stroke();
+      }
+    } else {
+      points.forEach((point, index) => {
+        if (index === 0) maskCtx.moveTo(point.x, point.y);
+        else maskCtx.lineTo(point.x, point.y);
+      });
+      maskCtx.closePath();
+      maskCtx.fill();
+    }
+
+    const patternCanvas = document.createElement('canvas');
+    patternCanvas.width = canvasWidth;
+    patternCanvas.height = canvasHeight;
+
+    const patternCtx = patternCanvas.getContext('2d');
+    if (!patternCtx) return;
+
+    const tileCanvas = document.createElement('canvas');
+    tileCanvas.width = tileWidth;
+    tileCanvas.height = tileHeight;
+
+    const tileCtx = tileCanvas.getContext('2d');
+    if (!tileCtx) return;
+
+    tileCtx.drawImage(image, 0, 0, tileWidth, tileHeight);
+
+    const pattern = patternCtx.createPattern(tileCanvas, 'repeat');
+    if (!pattern) return;
+
+    if (typeof DOMMatrix !== 'undefined') {
+      pattern.setTransform(new DOMMatrix().scale(scale));
+    }
+
+    patternCtx.fillStyle = pattern;
+    patternCtx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    patternCtx.globalCompositeOperation = 'destination-in';
+    patternCtx.drawImage(maskCanvas, 0, 0);
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, Math.max(0, wall.opacity / 100));
+    ctx.drawImage(patternCanvas, 0, 0);
+    ctx.restore();
   }
 
   // Refresh design
@@ -486,18 +762,20 @@ export class Visualizer implements OnDestroy {
     wall: WallDesign
   ): void {
 
-    if (wall.points.length < 3) return;
+    const isBrush = wall.selectionMode === 'brush';
+    const points = isBrush ? (wall.brushPoints || []) : wall.points;
+    if (points.length < (isBrush ? 1 : 3)) return;
 
     const canvas = ctx.canvas;
 
-    const xs = wall.points.map(point => point.x);
-    const ys = wall.points.map(point => point.y);
+    const radius = isBrush ? Math.max(1, (wall.brushSize || 24) / 2) : 0;
+    const xs = points.map(point => point.x);
+    const ys = points.map(point => point.y);
 
-    const left = Math.max(0, Math.floor(Math.min(...xs)));
-    const top = Math.max(0, Math.floor(Math.min(...ys)));
-
-    const right = Math.min(canvas.width, Math.ceil(Math.max(...xs)));
-    const bottom = Math.min(canvas.height, Math.ceil(Math.max(...ys)));
+    const left = Math.max(0, Math.floor(Math.min(...xs) - radius));
+    const top = Math.max(0, Math.floor(Math.min(...ys) - radius));
+    const right = Math.min(canvas.width, Math.ceil(Math.max(...xs) + radius));
+    const bottom = Math.min(canvas.height, Math.ceil(Math.max(...ys) + radius));
 
     const width = right - left;
     const height = bottom - top;
@@ -533,7 +811,10 @@ export class Visualizer implements OnDestroy {
         const imageX = left + x + 0.5;
         const imageY = top + y + 0.5;
 
-        if (!this.isInsidePolygon(imageX, imageY, wall.points)) {
+        const selected = isBrush
+          ? this.isInsideBrushStroke(imageX, imageY, points, radius)
+          : this.isInsidePolygon(imageX, imageY, points);
+        if (!selected) {
           continue;
         }
 
@@ -569,6 +850,31 @@ export class Visualizer implements OnDestroy {
     }
 
     ctx.putImageData(imageData, left, top);
+  }
+
+  private isInsideBrushStroke(
+    x: number,
+    y: number,
+    points: { x: number; y: number }[],
+    radius: number
+  ): boolean {
+    if (points.length === 1) {
+      return Math.hypot(x - points[0].x, y - points[0].y) <= radius;
+    }
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1];
+      const b = points[i];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const lengthSquared = dx * dx + dy * dy;
+      const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+        ((x - a.x) * dx + (y - a.y) * dy) / lengthSquared
+      ));
+      const nearestX = a.x + t * dx;
+      const nearestY = a.y + t * dy;
+      if (Math.hypot(x - nearestX, y - nearestY) <= radius) return true;
+    }
+    return false;
   }
 
   // Check whether a point is inside polygon
@@ -634,14 +940,36 @@ export class Visualizer implements OnDestroy {
 
     this.walls.forEach((wall) => {
       this.applyWallColour(ctx, wall);
+      this.applyWallPattern(ctx, wall);
     });
 
-    if (this.activePoints.length > 0 && this.isSelectingWall) {
-      this.drawPolygonGuides(
-        ctx,
-        this.activePoints,
-        '#ff5722'
-      );
+    if (this.isSelectingWall && this.selectionMode === 'polygon' && this.activePoints.length > 0) {
+      this.drawPolygonGuides(ctx, this.activePoints, '#ff5722');
+    }
+
+    if (this.isSelectingWall && this.selectionMode === 'brush' && this.activeBrushPoints.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+
+      const first = this.activeBrushPoints[0];
+      ctx.moveTo(first.x, first.y);
+
+      this.activeBrushPoints.slice(1).forEach(point => {
+        ctx.lineTo(point.x, point.y);
+      });
+
+      ctx.lineWidth = this.brushSize;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255, 87, 34, 0.45)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(first.x, first.y, this.brushSize / 2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 87, 34, 0.45)';
+      ctx.fill();
+
+      ctx.restore();
     }
   }
 
@@ -720,6 +1048,8 @@ export class Visualizer implements OnDestroy {
 
     this.walls = [];
     this.activePoints = [];
+    this.activeBrushPoints = [];
+    this.isDrawingBrush = false;
 
     this.isSelectingWall = true;
     this.paintApplied = false;
@@ -750,3 +1080,8 @@ export class Visualizer implements OnDestroy {
 
   }
 }
+
+
+
+
+
