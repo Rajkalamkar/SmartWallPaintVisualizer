@@ -10,7 +10,7 @@ const {
   addPattern,
   updatePattern,
   deletePattern
-} = require("../controllers/patternController");
+} = require("../controllers/patterncontroller");
 
 const {
   getUserActivity,
